@@ -1,9 +1,56 @@
 @import 'tailwindcss';
 
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  --color-surface-0: #0b1017; /* page background */
+  --color-surface-1: #121a24; /* cards */
+  --color-surface-2: #1b2532; /* inputs, raised rows */
+  --color-line: #3a4656; /* decorative dividers only (not used for meaning) */
+  --color-line-strong: #7a8899; /* input and control borders */
+  --color-ink: #f1f5f9; /* body text */
+  --color-ink-muted: #a7b3c2; /* secondary text */
+  --color-primary: #f5b301; /* electric amber */
+  --color-on-primary: #111827; /* text on amber */
+  --color-accent: #4ea8ff; /* electric blue */
+  --color-danger: #ff7b72;
+  --color-success: #4ade80;
+  --color-focus: #ffd166;
+}
+
+@utility card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface-1);
+  padding: 1.5rem;
+}
+
+:root {
+  /* Height of the fixed compact bottom nav; set below 768 px, the Tailwind `md` breakpoint, for CompactNav (33.4). */
+  --compact-nav-height: 0px;
+}
+
+@media (width < 48rem) {
+  :root {
+    --compact-nav-height: 4rem;
+  }
+}
+
+html {
+  scroll-padding-bottom: var(--compact-nav-height);
+}
+
 body {
-  background-color: rgb(23 23 23);
-  color: rgb(250 250 250);
+  background-color: var(--color-surface-0);
+  color: var(--color-ink);
+  /* Long unbroken names must wrap instead of widening the page (34.1). */
+  overflow-wrap: anywhere;
   font-feature-settings:
     'rlig' 1,
     'calt' 1;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

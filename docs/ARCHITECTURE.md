@@ -7,21 +7,21 @@ PlugWise is a frontend-only electricity consumption calculator and scenario simu
 ## Technology Stack
 
 ### Core Technologies
-- **React 19.0.0** — UI framework with modern hooks and concurrent features
+- **React 19.3** — UI framework with modern hooks and concurrent features
 - **TypeScript 5.6.3** — Type-safe development with strict mode enabled
 - **Vite 8.3.8** — Fast build tool and development server
-- **Tailwind CSS 4.1.1** — Utility-first CSS framework with PostCSS
+- **Tailwind CSS 4.3** — Utility-first CSS framework with PostCSS
 
 ### UI & Visualization
-- **Lucide React 0.468.0** — Modern icon library
-- **Recharts 2.15.0** — Composable charting library for data visualization
+- **Lucide React 1.72** — Modern icon library
+- **Recharts 3.10** — Composable charting library for data visualization
 
 ### Code Quality & Testing
 - **ESLint 10.14.0** — JavaScript/TypeScript linting with flat config
-- **Prettier 3.4.2** — Opinionated code formatter
+- **Prettier 3.10** — Opinionated code formatter
 - **Vitest 5.1.0** — Fast unit test runner with Vite integration
-- **React Testing Library 16.1.0** — Component testing utilities
-- **Playwright 1.49.1** — End-to-end testing framework
+- **React Testing Library 16.3** — Component testing utilities
+- **Playwright 1.65** — End-to-end testing framework
 
 ### Data Persistence
 - **Browser LocalStorage** — Client-side data persistence (MVP)

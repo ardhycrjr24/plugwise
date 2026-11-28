@@ -1,11 +1,16 @@
-import { expect, afterEach } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { afterEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import * as matchers from '@testing-library/jest-dom/matchers';
 
-// Extend Vitest's expect with jest-dom matchers
-expect.extend(matchers);
+// jsdom has no ResizeObserver; Recharts' ResponsiveContainer requires one.
+class ResizeObserverStub implements ResizeObserver {
+  observe(): void {}
+  unobserve(): void {}
+  disconnect(): void {}
+}
 
-// Cleanup after each test
+globalThis.ResizeObserver ??= ResizeObserverStub;
+
 afterEach(() => {
   cleanup();
 });

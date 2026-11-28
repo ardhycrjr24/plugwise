@@ -10,13 +10,32 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
-    environment: 'jsdom',
-    setupFiles: './tests/setup.ts',
     css: true,
-    include: ['tests/unit/**/*.test.{ts,tsx}', 'tests/integration/**/*.test.{ts,tsx}'],
-    exclude: ['node_modules', 'dist', 'tests/e2e/**'],
+    passWithNoTests: true,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: ['tests/unit/**/*.test.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          // Large-data DOM tests take ~3-4 s alone and exceed the 5 s default under coverage/load.
+          testTimeout: 15_000,
+          setupFiles: ['./tests/setup.ts'],
+          include: ['tests/integration/**/*.test.{ts,tsx}'],
+        },
+      },
+    ],
     coverage: {
       provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
       reporter: ['text', 'json', 'html'],
       exclude: [
         'node_modules/',
@@ -27,8 +46,10 @@ export default defineConfig({
         'vite.config.ts',
         'vitest.config.ts',
         'postcss.config.js',
-        'tailwind.config.js',
       ],
+      thresholds: {
+        'src/domain/**': { lines: 100, branches: 100, functions: 100, statements: 100 },
+      },
     },
   },
   resolve: {

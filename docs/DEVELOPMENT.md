@@ -4,8 +4,8 @@
 
 ### Prerequisites
 
-- **Node.js**: 18.x or later
-- **npm**: 9.x or later
+- **Node.js**: `^22.22.2 || ^24.15.0 || >=26.0.0` (the `engines` field in `package.json`)
+- **npm**: 10 or later (bundled with Node.js 22 and later)
 - **Git**: For version control
 
 ### Initial Setup
@@ -58,14 +58,17 @@ npm run format
 ### Testing
 
 ```bash
-# Run all tests (unit + integration)
-npm run test
-
 # Run tests in watch mode
 npm run test
 
-# Run tests once (CI mode)
+# Run tests once, without coverage
+npm run test:quick
+
+# Run tests once, with coverage
 npm run test:run
+
+# Check the test inventory (lists tests, does not run them)
+npm run test:inventory
 
 # Run tests with UI
 npm run test:ui
@@ -77,7 +80,7 @@ npm run test:e2e
 **Note:** Before running E2E tests for the first time, install Playwright browsers:
 
 ```bash
-npx playwright install
+npx playwright install chromium
 ```
 
 ## Project Structure
@@ -541,6 +544,36 @@ npm run test:run tests/unit/energy.test.ts
 # Update snapshots (if using)
 npm run test:run -- -u
 ```
+
+## Dependency Audit
+
+Review of `npm audit` findings for development tooling (spec Task 6.1, FR-12). Findings were reviewed, not fixed.
+
+- **Date:** 2026-11-13 (npm 11.17.0)
+- **`npm audit`** (all dependencies): exit code 1, 10 vulnerabilities (10 moderate, 0 low, 0 high, 0 critical)
+- **`npm audit --omit=dev`** (production dependencies): exit code 0, 0 vulnerabilities
+
+All 10 findings are development-only. They do not appear in the `--omit=dev` result.
+
+**Root advisory:** `minimatch` 7.0.0 - 11.0.0, [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) (potential denial of service via globparts amplification). The installed version is `minimatch@10.2.6`. The other nine packages are flagged only because they depend on it:
+
+| Package                              | Installed | Reason                               |
+| ------------------------------------ | --------- | ------------------------------------ |
+| `eslint`                             | 10.14.0   | Depends on `minimatch` directly      |
+| `@eslint/config-array`               | 0.23.5    | Depends on `minimatch`               |
+| `@eslint/js`                         | 10.0.1    | Depends on `eslint`                  |
+| `typescript-eslint`                  | 8.72.2    | Depends on the `@typescript-eslint/*` packages below |
+| `@typescript-eslint/eslint-plugin`   | 8.72.2    | Depends on `type-utils` and `utils`  |
+| `@typescript-eslint/parser`          | 8.72.2    | Depends on `typescript-estree`       |
+| `@typescript-eslint/type-utils`      | 8.72.2    | Depends on `typescript-estree`       |
+| `@typescript-eslint/utils`           | 8.72.2    | Depends on `typescript-estree`       |
+| `@typescript-eslint/typescript-estree` | 8.72.2  | Depends on `minimatch`               |
+
+**Decision:**
+
+- Keep ESLint 10.
+- Do not force a downgrade. `npm audit fix --force` proposes `eslint@9.39.5` (a breaking change) and was not run.
+- Re-check when typescript-eslint updates `minimatch`, using `npm audit` and `npm audit --omit=dev`.
 
 ## Additional Resources
 
