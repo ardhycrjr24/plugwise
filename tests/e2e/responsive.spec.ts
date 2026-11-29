@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addAppliance, openPage } from './support';
+import { addAppliance, openPage, summaryRegion } from './support';
 
 // Requirement 34: responsive layout, checked in Chromium at the widths the criteria name.
 const WIDTHS = [320, 375, 767, 768, 1024, 1280, 1920] as const;
@@ -221,9 +221,11 @@ async function dashboardBoxes(page: Page): Promise<{ boxes: Box[]; contentWidth:
   return page.evaluate(() => {
     const main = document.querySelector('main');
     if (main === null) throw new Error('main landmark missing');
-    const style = getComputedStyle(main);
+    // The horizontal padding lives on the shared page container inside main.
+    const column = main.querySelector<HTMLElement>('[data-page-container]') ?? main;
+    const style = getComputedStyle(column);
     const contentWidth =
-      main.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      column.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const boxes = [...main.querySelectorAll<HTMLElement>('.card, figure')].map((element) => {
       const rect = element.getBoundingClientRect();
       const heading = element.querySelector('h3, figcaption');
@@ -339,6 +341,79 @@ for (const width of [1280, 375]) {
         `${figure.label} labels stick out of their figure at ${width}px`
       ).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
     }
+  });
+}
+// Every <text> of a chart (including the x-axis title with its descenders) must lie inside the
+// svg and inside the scroll container that clips the graphic.
+const TEXT_CLIP_TOLERANCE_PX = 0.5;
+for (const width of [1440, 390]) {
+  test(`every chart text lies inside its svg and its scroll container at ${width}px`, async ({
+    page,
+  }) => {
+    await resize(page, width, 900);
+    await gotoHash(page, HASH_OF.Dashboard, 'Dashboard');
+    await expect(page.getByRole('figure').first().locator('svg.recharts-surface')).toBeVisible();
+    const report = await page.evaluate(() =>
+      [...document.querySelectorAll('figure')].map((figure) => {
+        const container = figure.querySelector('[data-chart-graphic]');
+        const svg = figure.querySelector('svg.recharts-surface');
+        const label = figure.querySelector('figcaption')?.textContent ?? 'figure';
+        if (container === null || svg === null) return { label, texts: 0, overshoots: [] };
+        const svgBox = svg.getBoundingClientRect();
+        const clipBox = container.getBoundingClientRect();
+        const overshoots = [...svg.querySelectorAll('text')].flatMap((text) => {
+          const box = text.getBoundingClientRect();
+          const worst = Math.max(
+            svgBox.left - box.left,
+            box.right - svgBox.right,
+            svgBox.top - box.top,
+            box.bottom - svgBox.bottom,
+            clipBox.left - box.left,
+            box.right - clipBox.right,
+            clipBox.top - box.top,
+            box.bottom - clipBox.bottom
+          );
+          return worst > 0 ? [{ text: text.textContent ?? '', worst }] : [];
+        });
+        return { label, texts: svg.querySelectorAll('text').length, overshoots };
+      })
+    );
+    expect(report.length, `chart figures at ${width}px`).toBe(3);
+    for (const chart of report) {
+      expect(chart.texts, `${chart.label} has texts`).toBeGreaterThan(0);
+      for (const item of chart.overshoots) {
+        expect(
+          item.worst,
+          `${chart.label}: "${item.text}" is clipped at ${width}px`
+        ).toBeLessThanOrEqual(TEXT_CLIP_TOLERANCE_PX);
+      }
+    }
+  });
+}
+// The Simulator header "Power (read-only)" may break between the words, never inside "read-only".
+for (const width of [1440, 1280, 390]) {
+  test(`the Simulator "(read-only)" header text stays on one line at ${width}px`, async ({
+    page,
+  }) => {
+    await resize(page, width, 900);
+    await gotoHash(page, HASH_OF.Simulator, 'Simulator');
+    const header = page.getByRole('columnheader', { name: 'Power (read-only)' });
+    await expect(header).toBeVisible();
+    const rectCount = await header.evaluate((th) => {
+      const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+      let count = 0;
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const text = node.textContent ?? '';
+        const start = text.indexOf('(read-only)');
+        if (start === -1) continue;
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, start + '(read-only)'.length);
+        count = new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+      }
+      return count;
+    });
+    expect(rectCount, '"(read-only)" occupies one line').toBe(1);
   });
 }
 // 34.7: modals inside the viewport; every field, error and action reachable by scrolling inside.
@@ -876,3 +951,127 @@ test('at 320px the Appliances table scrolls inside its region and a long name st
     metrics.tableWidth + metrics.regionRight
   );
 });
+
+// Global layout: one centred content column, shared page header rhythm, tables scroll inside regions.
+const LAYOUT_SIZES = [
+  { width: 1440, height: 900, padding: 32 },
+  { width: 1280, height: 800, padding: 32 },
+  { width: 768, height: 1024, padding: 24 },
+  { width: 390, height: 844, padding: 16 },
+  { width: 320, height: 568, padding: 16 },
+] as const;
+const MAX_CONTAINER_WIDTH = 1200;
+const ONE_PIXEL = 1;
+const PAGE_CONTAINER = 'main [data-page-container]';
+const HEADER_CONTAINER = 'header [data-page-container]';
+for (const { width, height, padding } of LAYOUT_SIZES) {
+  test(`content column, header alignment and table scrolling on every page at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await resize(page, width, height);
+    for (const name of PRIMARY_PAGES) {
+      await gotoHash(page, HASH_OF[name], name);
+      await expectNoHorizontalScroll(page, `${name} at ${width}px`);
+      const metrics = await page.evaluate(
+        ({ containerSelector, headerSelector }) => {
+          const viewport = document.documentElement.clientWidth;
+          const box = (selector: string) => {
+            const element = document.querySelector<HTMLElement>(selector);
+            if (element === null) throw new Error(`missing ${selector}`);
+            const rect = element.getBoundingClientRect();
+            const style = getComputedStyle(element);
+            return {
+              left: rect.left,
+              right: rect.right,
+              width: rect.width,
+              paddingLeft: parseFloat(style.paddingLeft),
+              paddingRight: parseFloat(style.paddingRight),
+            };
+          };
+          const header = document.querySelector<HTMLElement>('body header');
+          const clipped = [
+            ...document.querySelectorAll<HTMLElement>('main h1, main button, main a'),
+          ]
+            .filter((element) => element.closest('[role="region"][tabindex]') === null)
+            .filter((element) => element.getClientRects().length > 0)
+            .map((element) => ({
+              text: (element.textContent ?? '').trim(),
+              rect: element.getBoundingClientRect(),
+            }))
+            .filter(({ rect }) => rect.left < -0.5 || rect.right > viewport + 0.5)
+            .map(({ text }) => text);
+          const tables = [
+            ...document.querySelectorAll<HTMLTableElement>('main table:not(.sr-only)'),
+          ].map((table) => {
+            const region = table.closest<HTMLElement>('[role="region"]');
+            return {
+              tableWidth: table.getBoundingClientRect().width,
+              regionClient: region?.clientWidth ?? Number.NaN,
+              regionScroll: region?.scrollWidth ?? Number.NaN,
+            };
+          });
+          return {
+            viewport,
+            container: box(containerSelector),
+            headerContainer: box(headerSelector),
+            headerWidth: header?.offsetWidth ?? Number.NaN,
+            clipped,
+            tables,
+          };
+        },
+        { containerSelector: PAGE_CONTAINER, headerSelector: HEADER_CONTAINER }
+      );
+      const label = `${name} at ${width}px`;
+      expect(metrics.container.width, `${label}: container width`).toBeLessThanOrEqual(
+        MAX_CONTAINER_WIDTH + ONE_PIXEL
+      );
+      expect(
+        Math.abs(metrics.container.left - (metrics.viewport - metrics.container.right)),
+        `${label}: container is centred`
+      ).toBeLessThanOrEqual(ONE_PIXEL);
+      expect(metrics.container.paddingLeft, `${label}: left padding`).toBe(padding);
+      expect(metrics.container.paddingRight, `${label}: right padding`).toBe(padding);
+      expect(metrics.headerWidth, `${label}: header background is full width`).toBe(
+        metrics.viewport
+      );
+      expect(
+        Math.abs(metrics.headerContainer.left - metrics.container.left),
+        `${label}: header content aligns with page content`
+      ).toBeLessThanOrEqual(ONE_PIXEL);
+      expect(metrics.clipped, `${label}: headings and actions inside the viewport`).toEqual([]);
+      for (const table of metrics.tables) {
+        // A table never pushes the page wider: the region scrolls when the table is wider than it.
+        expect(
+          table.regionScroll,
+          `${label}: table is inside its scroll region`
+        ).toBeGreaterThanOrEqual(Math.floor(table.tableWidth));
+        expect(table.regionClient, `${label}: region fits the column`).toBeLessThanOrEqual(
+          metrics.container.width
+        );
+      }
+    }
+  });
+}
+// 34.4: the summary cards are one column below 768 px, two at 768 px and four from 1024 px.
+for (const { width, columns } of [
+  { width: 320, columns: 1 },
+  { width: 390, columns: 1 },
+  { width: 767, columns: 1 },
+  { width: 768, columns: 2 },
+  { width: 1023, columns: 2 },
+  { width: 1024, columns: 4 },
+  { width: 1440, columns: 4 },
+] as const) {
+  test(`Dashboard summary cards use ${columns} column(s) at ${width}px (34.4)`, async ({
+    page,
+  }) => {
+    await resize(page, width);
+    await gotoHash(page, HASH_OF.Dashboard, 'Dashboard');
+    const cards = summaryRegion(page).locator('.card');
+    await expect(cards).toHaveCount(4);
+    const lefts = await cards.evaluateAll((elements) =>
+      elements.map((element) => Math.round(element.getBoundingClientRect().left))
+    );
+    expect(new Set(lefts).size).toBe(columns);
+  });
+}

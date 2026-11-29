@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import {
   useApplianceService,
@@ -15,12 +15,15 @@ import { DashboardCharts } from '@/components/dashboard/dashboard-charts';
 import { QuickSimulationLink } from '@/components/dashboard/quick-simulation-link';
 import { hrefForRoute } from '@/components/dashboard/route-links';
 import { SummaryCards } from '@/components/dashboard/summary-cards';
+import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { PageSection } from '@/components/layout/page-section';
 import { Button } from '@/components/shared/button';
 import { DemoDataLabel } from '@/components/shared/demo-data-label';
 import { DisplayValue } from '@/components/shared/display-value';
 import { Disclaimer } from '@/components/shared/disclaimer';
 import { ExampleTariffNotice } from '@/components/shared/example-tariff-notice';
-import { PageHeading } from '@/components/shared/page-heading';
+import { NoticePanel } from '@/components/shared/notice-panel';
 import { formatCost } from '@/domain/formatting/format';
 import type { ApplianceDraft } from '@/domain/models/appliance';
 import {
@@ -37,23 +40,6 @@ import {
 import { useAnnouncer } from '@/hooks/use-announcer';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 import { APPLIANCE_ADDED_MESSAGE, fieldsNeedAttentionMessage } from './appliances-messages';
-
-interface DashboardSectionProps {
-  title: string;
-  children: ReactNode;
-}
-
-function DashboardSection({ title, children }: DashboardSectionProps) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 /** Baseline overview: totals, ranking, categories and charts (Requirements 13, 14). */
 export function DashboardPage() {
@@ -83,59 +69,63 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading title={DASHBOARD_PAGE_TITLE} />
-        <div className="flex flex-wrap items-center gap-3">
-          {isEmpty && (
-            <Button
-              variant="primary"
-              onClick={() => {
-                setIsAddOpen(true);
-              }}
-            >
-              <Plus size={16} aria-hidden="true" />
-              {ADD_APPLIANCE_LABEL}
-            </Button>
-          )}
-          <QuickSimulationLink />
-        </div>
-      </div>
-      {isDemoData && <DemoDataLabel />}
-      {settings.isExampleTariff && (
-        <ExampleTariffNotice>
-          <a href={hrefForRoute('settings')} className="text-accent underline">
-            {TARIFF_SETTINGS_LINK_LABEL}
-          </a>
-        </ExampleTariffNotice>
-      )}
-      <Disclaimer />
-      <DashboardSection title={SUMMARY_HEADING}>
+    <div className={PAGE_STACK_CLASSES}>
+      <PageHeader
+        title={DASHBOARD_PAGE_TITLE}
+        actions={
+          <>
+            {isEmpty && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setIsAddOpen(true);
+                }}
+              >
+                <Plus size={16} aria-hidden="true" />
+                {ADD_APPLIANCE_LABEL}
+              </Button>
+            )}
+            <QuickSimulationLink />
+          </>
+        }
+      />
+      <NoticePanel>
+        {isDemoData && <DemoDataLabel />}
+        {settings.isExampleTariff && (
+          <ExampleTariffNotice>
+            <a href={hrefForRoute('settings')} className="text-accent underline">
+              {TARIFF_SETTINGS_LINK_LABEL}
+            </a>
+          </ExampleTariffNotice>
+        )}
+        <Disclaimer />
+      </NoticePanel>
+      <PageSection title={SUMMARY_HEADING}>
         {outcome.ok ? (
           <SummaryCards summary={outcome.value} billingPeriodDays={billingPeriodDays} />
         ) : (
           <p className="text-ink-muted">{SUMMARY_UNAVAILABLE_MESSAGE}</p>
         )}
-      </DashboardSection>
-      <DashboardSection title={SETTINGS_IN_USE_HEADING}>
-        <p>
+      </PageSection>
+      <PageSection title={SETTINGS_IN_USE_HEADING}>
+        <p className="panel px-4 py-3">
           Tariff: <DisplayValue value={formatCost(settings.tariffPerKwh)} /> per kWh. Billing
           period: {billingPeriodDays} {billingPeriodDays === 1 ? 'day' : 'days'}.
         </p>
-      </DashboardSection>
+      </PageSection>
       {outcome.ok && (
-        <>
-          <DashboardSection title={RANKING_HEADING}>
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+          <PageSection title={RANKING_HEADING}>
             <ConsumptionRanking ranking={outcome.value.ranking} />
-          </DashboardSection>
-          <DashboardSection title={CATEGORY_HEADING}>
+          </PageSection>
+          <PageSection title={CATEGORY_HEADING}>
             <CategoryDistribution categories={outcome.value.categories} />
-          </DashboardSection>
-        </>
+          </PageSection>
+        </div>
       )}
-      <DashboardSection title={CHARTS_HEADING}>
+      <PageSection title={CHARTS_HEADING}>
         <DashboardCharts />
-      </DashboardSection>
+      </PageSection>
       {isAddOpen && (
         <ApplianceFormDialog
           appliance={null}

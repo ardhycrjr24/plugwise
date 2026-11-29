@@ -1,7 +1,9 @@
 import { useCallback, useRef } from 'react';
 import { useSettings, useSettingsService } from '@/app/hooks';
+import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
 import { ExampleTariffNotice } from '@/components/shared/example-tariff-notice';
-import { PageHeading } from '@/components/shared/page-heading';
+import { NoticePanel } from '@/components/shared/notice-panel';
 import { DataManagement } from '@/components/settings/data-management';
 import { SettingsForm } from '@/components/settings/settings-form';
 import { StorageNotice } from '@/components/settings/storage-notice';
@@ -46,11 +48,17 @@ export function SettingsPage() {
     headingRef.current?.focus();
   }, []);
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeading ref={headingRef} title={SETTINGS_PAGE_TITLE} />
-      {settings.isExampleTariff && <ExampleTariffNotice onConfirm={handleConfirmTariff} />}
-      <SettingsForm settings={settings} onSubmit={handleSubmit} />
-      <DataManagement onResetCompleted={handleResetCompleted} />
+    <div className={PAGE_STACK_CLASSES}>
+      <PageHeader headingRef={headingRef} title={SETTINGS_PAGE_TITLE} />
+      {settings.isExampleTariff && (
+        <NoticePanel>
+          <ExampleTariffNotice onConfirm={handleConfirmTariff} />
+        </NoticePanel>
+      )}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+        <SettingsForm settings={settings} onSubmit={handleSubmit} />
+        <DataManagement onResetCompleted={handleResetCompleted} />
+      </div>
       <StorageNotice />
     </div>
   );

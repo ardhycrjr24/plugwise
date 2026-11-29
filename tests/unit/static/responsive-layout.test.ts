@@ -92,6 +92,24 @@ describe('layout class tokens', () => {
     );
   });
 
+  it('centres every page in one shared container: 1200 px max, 16/24/32 px padding (34.1, §8.1)', () => {
+    const container = read('src/components/layout/page-container.tsx');
+    expect(container).toContain("'mx-auto w-full max-w-300 px-4 md:px-6 lg:px-8'");
+    for (const file of [
+      'src/components/layout/app-shell.tsx',
+      'src/components/layout/app-header.tsx',
+      'src/components/layout/global-banners.tsx',
+    ]) {
+      expect(read(file), file).toContain('<PageContainer');
+    }
+  });
+
+  it('lays the Dashboard summary out as 1, 2 and 4 columns from md and lg (34.4)', () => {
+    expect(read('src/components/dashboard/summary-cards.tsx')).toContain(
+      'grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'
+    );
+  });
+
   it('puts every visible data table inside a ScrollRegion (34.5)', () => {
     for (const file of componentFiles) {
       const text = read(file);

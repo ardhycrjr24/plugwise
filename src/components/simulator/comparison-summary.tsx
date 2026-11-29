@@ -75,7 +75,7 @@ export function ComparisonSummary({ comparison }: ComparisonSummaryProps) {
     { value: comparison.costSaved },
   ]);
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <ComparisonCard title={ENERGY_CARD_TITLE}>
         <ComparisonRow term={BASELINE_TERM}>
           <DisplayValue value={formatEnergy(comparison.baselineEnergyKwh)} />

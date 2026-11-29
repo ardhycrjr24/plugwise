@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Plus } from 'lucide-react';
 import {
   SCENARIO_LIMIT_MESSAGE,
@@ -13,10 +13,13 @@ import { CreateScenarioDialog } from '@/components/scenarios/create-scenario-dia
 import { DeleteScenarioDialog } from '@/components/scenarios/delete-scenario-dialog';
 import { RenameScenarioDialog } from '@/components/scenarios/rename-scenario-dialog';
 import { ScenarioList } from '@/components/scenarios/scenario-list';
+import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { PageSection } from '@/components/layout/page-section';
 import { Button } from '@/components/shared/button';
 import { Disclaimer } from '@/components/shared/disclaimer';
 import { EmptyState } from '@/components/shared/empty-state';
-import { PageHeading } from '@/components/shared/page-heading';
+import { NoticePanel } from '@/components/shared/notice-panel';
 import { compareScenarioRecency } from '@/domain/calculations';
 import { MAX_SCENARIOS } from '@/domain/models/limits';
 import type { Scenario } from '@/domain/models/scenario';
@@ -42,23 +45,6 @@ import { COMPARISON_UNAVAILABLE_NOTICE, SCENARIO_NOT_FOUND_MESSAGE } from './sim
 
 const CREATE_BUTTON_ATTRIBUTE = 'data-create-scenario';
 const LIMIT_MESSAGE_ID = 'scenario-limit-message';
-
-interface SectionProps {
-  title: string;
-  children: ReactNode;
-}
-
-function Section({ title, children }: SectionProps) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 type DialogState =
   { kind: 'create' } | { kind: 'rename'; id: string } | { kind: 'delete'; id: string };
@@ -182,19 +168,21 @@ export function ScenariosPage({ deps }: ScenariosPageProps) {
     dialog?.kind === 'delete' ? scenarios.find((scenario) => scenario.id === dialog.id) : undefined;
 
   return (
-    <div ref={pageRef} className="flex min-w-0 flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading title={SCENARIOS_PAGE_TITLE} />
-        {scenarios.length > 0 && renderCreateButton()}
-      </div>
-      <p className="text-ink-muted">{SCENARIOS_HINT}</p>
-      <Disclaimer />
+    <div ref={pageRef} className={PAGE_STACK_CLASSES}>
+      <PageHeader
+        title={SCENARIOS_PAGE_TITLE}
+        description={SCENARIOS_HINT}
+        actions={scenarios.length > 0 ? renderCreateButton() : undefined}
+      />
+      <NoticePanel>
+        <Disclaimer />
+      </NoticePanel>
       {isAtLimit && (
         <p id={LIMIT_MESSAGE_ID} className="font-medium text-danger">
           {SCENARIO_LIMIT_MESSAGE}
         </p>
       )}
-      <Section title={SAVED_SCENARIOS_HEADING}>
+      <PageSection title={SAVED_SCENARIOS_HEADING}>
         {scenarios.length === 0 ? (
           <EmptyState title={NO_SCENARIOS_MESSAGE} action={renderCreateButton()}>
             {NO_SCENARIOS_HINT}
@@ -221,15 +209,15 @@ export function ScenariosPage({ deps }: ScenariosPageProps) {
             />
           </>
         )}
-      </Section>
-      <Section title={COMPARE_HEADING}>
+      </PageSection>
+      <PageSection title={COMPARE_HEADING}>
         <ComparisonView
           hasScenarios={scenarios.length > 0}
           selected={selected}
           comparisons={comparisons}
           createAction={renderCreateButton()}
         />
-      </Section>
+      </PageSection>
       {dialog?.kind === 'create' && (
         <CreateScenarioDialog onSubmit={handleCreate} onCancel={closeDialog} />
       )}

@@ -1,6 +1,7 @@
 import { DisplayValue } from '@/components/shared/display-value';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ScrollRegion } from '@/components/shared/scroll-region';
+import { TABLE_HEAD_ROW_CLASS } from '@/components/shared/table-styles';
 import { formatEnergy } from '@/domain/formatting/format';
 import type { CategoryEstimate } from '@/domain/models/calculation';
 import {
@@ -14,8 +15,8 @@ export interface CategoryDistributionProps {
   categories: readonly CategoryEstimate[];
 }
 
-const HEADER = 'px-3 py-2 text-left font-semibold';
-const NUMERIC_HEADER = 'px-3 py-2 text-right font-semibold';
+const HEADER = 'px-4 py-3 text-left font-semibold';
+const NUMERIC_HEADER = 'px-4 py-3 text-right font-semibold';
 
 /** Total energy and share of the Baseline total per non-empty category (13.7). */
 export function CategoryDistribution({ categories }: CategoryDistributionProps) {
@@ -24,12 +25,12 @@ export function CategoryDistribution({ categories }: CategoryDistributionProps) 
   }
   const notices = limitNotices(categories.map((row) => ({ value: row.energyKwh })));
   return (
-    <div className="flex flex-col gap-2">
-      <ScrollRegion label={`${CATEGORY_HEADING} table`}>
+    <div className="flex flex-col gap-3">
+      <ScrollRegion className="panel" label={`${CATEGORY_HEADING} table`}>
         <table className="w-full border-collapse">
           <caption className="sr-only">Estimated energy and share per category</caption>
           <thead>
-            <tr className="border-line border-b">
+            <tr className={TABLE_HEAD_ROW_CLASS}>
               <th scope="col" className={HEADER}>
                 Category
               </th>
@@ -43,14 +44,14 @@ export function CategoryDistribution({ categories }: CategoryDistributionProps) 
           </thead>
           <tbody>
             {categories.map((row) => (
-              <tr key={row.category} className="border-line border-b">
-                <th scope="row" className="px-3 py-2 text-left font-medium break-words">
+              <tr key={row.category} className="border-line border-b last:border-b-0">
+                <th scope="row" className="px-4 py-3 text-left font-medium break-words">
                   {row.category}
                 </th>
-                <td className="px-3 py-2 text-right">
+                <td className="px-4 py-3 text-right">
                   <DisplayValue value={formatEnergy(row.energyKwh)} />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-4 py-3 text-right">
                   <DisplayValue value={formatCostShare(row.sharePercent)} />
                 </td>
               </tr>

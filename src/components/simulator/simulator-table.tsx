@@ -17,7 +17,7 @@ export interface SimulatorTableProps {
   onIncludedChange: (id: ApplianceId, isIncluded: boolean) => void;
 }
 
-const HEADER_CLASS = 'px-3 py-2 text-left font-semibold';
+const HEADER_CLASS = 'px-3 py-3 text-left font-semibold';
 
 /** One memoized row per stored Appliance (15.2), horizontally scrollable on narrow screens (34.5). */
 export function SimulatorTable({
@@ -29,18 +29,19 @@ export function SimulatorTable({
   onIncludedChange,
 }: SimulatorTableProps) {
   return (
-    <ScrollRegion label="Simulator appliances">
-      <table className="w-full min-w-[60rem] border-collapse">
+    <ScrollRegion className="panel" label="Simulator appliances">
+      <table className="w-full min-w-[60rem] border-collapse wrap-break-word">
         <caption className="sr-only">
           Appliances with the usage values you can change for the simulation
         </caption>
         <thead>
-          <tr>
+          <tr className="bg-surface-2">
             <th scope="col" className={HEADER_CLASS}>
               Appliance
             </th>
             <th scope="col" className={`${HEADER_CLASS} text-right`}>
-              Power (read-only)
+              {/* Only the space may break: "read-only" must not split at its hyphen. */}
+              Power <span className="whitespace-nowrap">(read-only)</span>
             </th>
             <th scope="col" className={HEADER_CLASS}>
               Hours per day

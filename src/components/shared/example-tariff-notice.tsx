@@ -14,8 +14,8 @@ export interface ExampleTariffNoticeProps {
 /** Shown while `isExampleTariff` is true (7.6). The caller decides when to render it. */
 export function ExampleTariffNotice({ onConfirm, children }: ExampleTariffNoticeProps) {
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
-      <p>{EXAMPLE_TARIFF_TEXT}</p>
+    <div className="text-ink-muted flex flex-wrap items-center gap-3 text-sm">
+      <p className="font-medium">{EXAMPLE_TARIFF_TEXT}</p>
       {children}
       {onConfirm !== undefined && <Button onClick={onConfirm}>Confirm tariff</Button>}
     </div>

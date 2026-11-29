@@ -22,7 +22,14 @@ export function ScenarioList({
   ...cardActions
 }: ScenarioListProps) {
   return (
-    <ul className="grid list-none grid-cols-1 gap-4 p-0 lg:grid-cols-2">
+    <ul
+      className={
+        // A lone card keeps a readable width instead of filling half of an otherwise empty row.
+        scenarios.length === 1
+          ? 'grid max-w-2xl list-none grid-cols-1 gap-4 p-0'
+          : 'grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2'
+      }
+    >
       {scenarios.map((scenario) => (
         <li key={scenario.id} className="min-w-0">
           <ScenarioCard

@@ -59,7 +59,9 @@ export function HorizontalBarPlot({
           tickCount={3}
           tickFormatter={formatTick}
           stroke="currentColor"
-          label={{ value: axisTitle, position: 'insideBottom', offset: -4, fill: 'currentColor' }}
+          // Offset 0 keeps the title inside the viewBox: Recharts anchors its bottom edge at the
+          // axis bottom, and a negative offset pushed the descenders of "gy" 3 px past the svg.
+          label={{ value: axisTitle, position: 'insideBottom', offset: 0, fill: 'currentColor' }}
           height={AXIS_HEIGHT_PX}
         />
         <YAxis

@@ -17,21 +17,21 @@ interface SummaryCardProps {
 
 function SummaryCard({ title, children }: SummaryCardProps) {
   return (
-    <div className="card flex min-w-0 flex-col gap-1">
+    <div className="card flex min-w-0 flex-col gap-2">
       <h3 className="text-ink-muted text-sm font-semibold">{title}</h3>
       {children}
     </div>
   );
 }
 
-const VALUE_CLASSES = 'text-2xl font-semibold break-words';
+const VALUE_CLASSES = 'text-2xl font-semibold tracking-tight break-words';
 
 /** Totals, record count and highest consumer, all from the Baseline summary (13.1–13.4, 13.12). */
 export function SummaryCards({ summary, billingPeriodDays }: SummaryCardsProps) {
   const { totalEnergyKwh, totalEstimatedCost, highestConsumer, applianceCount } = summary;
   const totalNotices = limitNotices([{ value: totalEnergyKwh }, { value: totalEstimatedCost }]);
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
       <SummaryCard title="Total estimated energy (kWh)">
         <p className={VALUE_CLASSES}>
           <DisplayValue value={formatEnergy(totalEnergyKwh)} />
@@ -62,7 +62,7 @@ export function SummaryCards({ summary, billingPeriodDays }: SummaryCardsProps) 
         )}
       </SummaryCard>
       {totalNotices.map((notice) => (
-        <p key={notice} className="text-ink-muted text-sm md:col-span-2 xl:col-span-4">
+        <p key={notice} className="text-ink-muted text-sm md:col-span-2 lg:col-span-4">
           {notice}
         </p>
       ))}

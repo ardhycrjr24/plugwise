@@ -1,6 +1,7 @@
 import { DisplayValue } from '@/components/shared/display-value';
 import { EmptyState } from '@/components/shared/empty-state';
 import { ScrollRegion } from '@/components/shared/scroll-region';
+import { TABLE_HEAD_ROW_CLASS } from '@/components/shared/table-styles';
 import { formatCost, formatEnergy } from '@/domain/formatting/format';
 import type { RankedEstimate } from '@/domain/models/calculation';
 import {
@@ -14,10 +15,10 @@ export interface ConsumptionRankingProps {
   ranking: readonly RankedEstimate[];
 }
 
-const HEADER = 'px-3 py-2 text-left font-semibold';
-const NUMERIC_HEADER = 'px-3 py-2 text-right font-semibold';
-const CELL = 'px-3 py-2 break-words';
-const NUMERIC_CELL = 'px-3 py-2 text-right';
+const HEADER = 'px-4 py-3 text-left font-semibold';
+const NUMERIC_HEADER = 'px-4 py-3 text-right font-semibold';
+const CELL = 'px-4 py-3 break-words';
+const NUMERIC_CELL = 'px-4 py-3 text-right';
 
 /** Every stored Appliance once, in ranking order (13.6). */
 export function ConsumptionRanking({ ranking }: ConsumptionRankingProps) {
@@ -28,12 +29,12 @@ export function ConsumptionRanking({ ranking }: ConsumptionRankingProps) {
     ranking.flatMap((row) => [{ value: row.energyKwh }, { value: row.estimatedCost }])
   );
   return (
-    <div className="flex flex-col gap-2">
-      <ScrollRegion label={`${RANKING_HEADING} table`}>
+    <div className="flex flex-col gap-3">
+      <ScrollRegion className="panel" label={`${RANKING_HEADING} table`}>
         <table className="w-full border-collapse">
           <caption className="sr-only">Appliances ranked by estimated energy</caption>
           <thead>
-            <tr className="border-line border-b">
+            <tr className={TABLE_HEAD_ROW_CLASS}>
               <th scope="col" className={HEADER}>
                 Rank
               </th>
@@ -50,7 +51,7 @@ export function ConsumptionRanking({ ranking }: ConsumptionRankingProps) {
           </thead>
           <tbody>
             {ranking.map((row) => (
-              <tr key={row.applianceId} className="border-line border-b">
+              <tr key={row.applianceId} className="border-line border-b last:border-b-0">
                 <td className={CELL}>{row.rank}</td>
                 <th scope="row" className={`${CELL} text-left font-medium`}>
                   {row.name}

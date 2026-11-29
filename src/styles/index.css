@@ -25,6 +25,12 @@
   padding: 1.5rem;
 }
 
+/* Bordered surface without padding: wraps a ScrollRegion that holds a table (its overflow clips to the radius). */
+@utility panel {
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface-1);
+}
 :root {
   /* Height of the fixed compact bottom nav; set below 768 px, the Tailwind `md` breakpoint, for CompactNav (33.4). */
   --compact-nav-height: 0px;

@@ -13,6 +13,7 @@ import { Banner } from '@/components/shared/banner';
 import { Button } from '@/components/shared/button';
 import { useAnnouncer } from '@/hooks/use-announcer';
 import { CrossTabConflictBanner } from './cross-tab-conflict-banner';
+import { PageContainer } from './page-container';
 
 export interface GlobalBannersProps {
   /** The "Export" action; the export itself lives outside the shell. */
@@ -103,7 +104,11 @@ export function GlobalBanners({ onExport, notices = [], onDismissNotice }: Globa
   };
 
   return (
-    <section aria-label="Notifications" className="flex flex-col gap-2 px-4 empty:hidden">
+    <PageContainer
+      as="section"
+      aria-label="Notifications"
+      className="flex flex-col gap-2 pt-4 empty:hidden"
+    >
       {isUnreadableShown && <UnreadableDataBanner onDismiss={dismissUnreadable} />}
       {isWarningShown && (
         <Banner
@@ -122,6 +127,6 @@ export function GlobalBanners({ onExport, notices = [], onDismissNotice }: Globa
         </Banner>
       )}
       <CrossTabConflictBanner onExport={onExport} />
-    </section>
+    </PageContainer>
   );
 }

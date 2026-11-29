@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Plus, RotateCcw, Save } from 'lucide-react';
 import {
   useApplianceService,
@@ -12,10 +12,13 @@ import {
   type ServiceDeps,
 } from '@/app/hooks';
 import { ApplianceFormDialog } from '@/components/appliances/appliance-form-dialog';
+import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
+import { PageSection } from '@/components/layout/page-section';
 import { Button } from '@/components/shared/button';
 import { Disclaimer } from '@/components/shared/disclaimer';
 import { EmptyState } from '@/components/shared/empty-state';
-import { PageHeading } from '@/components/shared/page-heading';
+import { NoticePanel } from '@/components/shared/notice-panel';
 import { ComparisonSummary } from '@/components/simulator/comparison-summary';
 import { InvalidInputsNotice } from '@/components/simulator/invalid-inputs-notice';
 import { SaveScenarioDialog } from '@/components/simulator/save-scenario-dialog';
@@ -48,23 +51,6 @@ import {
   SIMULATOR_PAGE_TITLE,
   updateScenarioLabel,
 } from './simulator-messages';
-
-interface SectionProps {
-  title: string;
-  children: ReactNode;
-}
-
-function Section({ title, children }: SectionProps) {
-  const headingId = useId();
-  return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-3">
-      <h2 id={headingId} className="text-xl font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 type DialogKind = 'save' | 'update' | 'addAppliance';
 
@@ -168,10 +154,11 @@ export function SimulatorPage({ deps }: SimulatorPageProps) {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-6">
-      <PageHeading title={SIMULATOR_PAGE_TITLE} />
-      <p className="text-ink-muted">{SIMULATOR_HINT}</p>
-      <Disclaimer />
+    <div className={PAGE_STACK_CLASSES}>
+      <PageHeader title={SIMULATOR_PAGE_TITLE} description={SIMULATOR_HINT} />
+      <NoticePanel>
+        <Disclaimer />
+      </NoticePanel>
       {isEmpty ? (
         <EmptyState
           title={NO_APPLIANCES_MESSAGE}
@@ -190,7 +177,7 @@ export function SimulatorPage({ deps }: SimulatorPageProps) {
           {NO_APPLIANCES_HINT}
         </EmptyState>
       ) : (
-        <Section title={APPLIANCE_USAGE_HEADING}>
+        <PageSection title={APPLIANCE_USAGE_HEADING}>
           <SimulatorTable
             appliances={appliances}
             overrides={working.overrides}
@@ -199,14 +186,14 @@ export function SimulatorPage({ deps }: SimulatorPageProps) {
             onInputChange={handleInputChange}
             onIncludedChange={handleIncludedChange}
           />
-        </Section>
+        </PageSection>
       )}
-      <Section title={COMPARISON_HEADING}>
+      <PageSection title={COMPARISON_HEADING}>
         {view.kind === 'ready' && <ComparisonSummary comparison={view.comparison} />}
         {view.kind === 'invalidInputs' && <InvalidInputsNotice baseline={view.baseline} />}
         {view.kind === 'unavailable' && <UnavailableNotice />}
-      </Section>
-      <Section title={ACTIONS_HEADING}>
+      </PageSection>
+      <PageSection title={ACTIONS_HEADING}>
         <div className="flex flex-wrap items-center gap-3">
           <Button onClick={handleReset}>
             <RotateCcw size={16} aria-hidden="true" />
@@ -240,7 +227,7 @@ export function SimulatorPage({ deps }: SimulatorPageProps) {
             {FIX_INPUTS_BEFORE_SAVING_TEXT}
           </p>
         )}
-      </Section>
+      </PageSection>
       {dialog === 'save' && <SaveScenarioDialog onSubmit={handleSave} onCancel={closeDialog} />}
       {dialog === 'update' && linked !== undefined && (
         <UpdateScenarioDialog

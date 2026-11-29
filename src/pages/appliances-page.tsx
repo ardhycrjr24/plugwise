@@ -14,10 +14,12 @@ import { ApplianceList } from '@/components/appliances/appliance-list';
 import { EDIT_BUTTON_ATTRIBUTE } from '@/components/appliances/appliance-row';
 import { DeleteApplianceDialog } from '@/components/appliances/delete-appliance-dialog';
 import { FormulaReveal } from '@/components/appliances/formula-reveal';
+import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/shared/button';
+import { NoticePanel } from '@/components/shared/notice-panel';
 import { DemoDataLabel } from '@/components/shared/demo-data-label';
 import { EmptyState } from '@/components/shared/empty-state';
-import { PageHeading } from '@/components/shared/page-heading';
 import { MAX_APPLIANCES } from '@/domain/models/limits';
 import type { ApplianceDraft, ApplianceId } from '@/domain/models/appliance';
 import type { ApplianceEstimate } from '@/domain/models/calculation';
@@ -155,12 +157,16 @@ export function AppliancesPage() {
       : undefined;
 
   return (
-    <div ref={pageRef} className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading title={APPLIANCES_PAGE_TITLE} />
-        {appliances.length > 0 && addButton}
-      </div>
-      {isDemoData && <DemoDataLabel />}
+    <div ref={pageRef} className={PAGE_STACK_CLASSES}>
+      <PageHeader
+        title={APPLIANCES_PAGE_TITLE}
+        actions={appliances.length > 0 ? addButton : undefined}
+      />
+      {isDemoData && (
+        <NoticePanel>
+          <DemoDataLabel />
+        </NoticePanel>
+      )}
       {isAtLimit && (
         <p id="appliance-limit-message" className="font-medium text-danger">
           {APPLIANCE_LIMIT_MESSAGE}

@@ -216,17 +216,17 @@ export function ComparisonView({
   );
   return (
     <>
-      <ScrollRegion label={COMPARISON_TABLE_LABEL}>
+      <ScrollRegion className="panel" label={COMPARISON_TABLE_LABEL}>
         <table className="w-full min-w-[48rem] border-collapse">
           <caption className="sr-only">{COMPARISON_TABLE_CAPTION}</caption>
           <thead>
-            <tr>
-              <td className="px-3 py-2" />
-              <th scope="col" className="px-3 py-2 text-left font-semibold">
+            <tr className="bg-surface-2">
+              <td className="px-3 py-3" />
+              <th scope="col" className="px-3 py-3 text-left font-semibold">
                 {BASELINE_TERM}
               </th>
               {selected.map((scenario) => (
-                <th key={scenario.id} scope="col" className="px-3 py-2 text-left font-semibold">
+                <th key={scenario.id} scope="col" className="px-3 py-3 text-left font-semibold">
                   <span className="break-words">{scenario.name}</span>
                   <span className="block text-sm font-normal text-ink-muted">
                     {CREATED_TERM} {formatScenarioDate(scenario.createdAt)}

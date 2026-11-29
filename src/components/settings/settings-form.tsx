@@ -14,6 +14,7 @@ import { validateSettingsDraft } from '@/domain/validation';
 import { SETTINGS_SAVED_MESSAGE, billingPeriodTooShortMessage } from '@/pages/settings-messages';
 import { TariffStatus } from './tariff-status';
 
+const TARIFF_HEADING = 'Electricity tariff';
 const CURRENCY_OPTIONS = [{ value: SUPPORTED_CURRENCY, label: 'IDR (Rp)' }] as const;
 
 export interface SettingsFormProps {
@@ -103,7 +104,13 @@ export function SettingsForm({ settings, onSubmit }: SettingsFormProps) {
   };
 
   return (
-    <form ref={formRef} noValidate onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-4">
+    <form
+      ref={formRef}
+      noValidate
+      onSubmit={handleSubmit}
+      className="card flex min-w-0 flex-col gap-4"
+    >
+      <h2 className="text-xl font-semibold">{TARIFF_HEADING}</h2>
       <FormField
         label="Tariff (Rp per kWh)"
         isRequired

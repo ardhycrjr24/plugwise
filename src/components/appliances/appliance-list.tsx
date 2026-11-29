@@ -15,8 +15,8 @@ export interface ApplianceListProps {
   onDelete: (id: ApplianceId) => void;
 }
 
-const HEADER_CLASS = 'px-3 py-2 text-left font-semibold';
-const NUMERIC_HEADER_CLASS = 'px-3 py-2 text-right font-semibold';
+const HEADER_CLASS = 'px-4 py-3 text-left font-semibold';
+const NUMERIC_HEADER_CLASS = 'px-4 py-3 text-right font-semibold';
 
 /** One row per stored Appliance (5.1), horizontally scrollable on narrow screens. */
 export function ApplianceList({ appliances, estimates, ...rowActions }: ApplianceListProps) {
@@ -30,14 +30,14 @@ export function ApplianceList({ appliances, estimates, ...rowActions }: Applianc
     })
   );
   return (
-    <div className="flex flex-col gap-2">
-      <ScrollRegion label="Appliance list">
+    <div className="flex flex-col gap-3">
+      <ScrollRegion className="panel" label="Appliance list">
         {/* wrap-break-word overrides the body's `overflow-wrap: anywhere` here: `anywhere` lets the table
             shrink columns below a word's width, which splits words such as "Quantity" mid-word. */}
         <table className="w-full min-w-[56rem] border-collapse wrap-break-word">
           <caption className="sr-only">Appliances and their estimated energy and cost</caption>
           <thead>
-            <tr>
+            <tr className="bg-surface-2">
               <th scope="col" className={HEADER_CLASS}>
                 Name
               </th>

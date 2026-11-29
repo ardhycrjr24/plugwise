@@ -1,5 +1,6 @@
 import { pageTitle } from '@/app/router';
-import { PageHeading } from '@/components/shared/page-heading';
+import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
+import { PageHeader } from '@/components/layout/page-header';
 import { useDocumentTitle } from '@/hooks/use-document-title';
 export const NOT_FOUND_HEADING = 'Page not found';
 export const NOT_FOUND_MESSAGE =
@@ -8,12 +9,14 @@ export const NOT_FOUND_MESSAGE =
 export function NotFoundPage() {
   useDocumentTitle(pageTitle({ kind: 'notFound' }));
   return (
-    <div className="flex flex-col items-start gap-4">
-      <PageHeading title={NOT_FOUND_HEADING} />
-      <p>{NOT_FOUND_MESSAGE}</p>
-      <a href="#/dashboard" className="text-accent underline">
-        Go to Dashboard
-      </a>
+    <div className={PAGE_STACK_CLASSES}>
+      <PageHeader title={NOT_FOUND_HEADING} />
+      <div className="flex flex-col items-start gap-4">
+        <p>{NOT_FOUND_MESSAGE}</p>
+        <a href="#/dashboard" className="text-accent underline">
+          Go to Dashboard
+        </a>
+      </div>
     </div>
   );
 }

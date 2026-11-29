@@ -180,7 +180,7 @@ export function DataManagement({ onResetCompleted }: DataManagementProps) {
   const exportUnavailableId = `${headingId}-export-unavailable`;
 
   return (
-    <section aria-labelledby={headingId} className="card flex max-w-xl flex-col gap-6">
+    <section aria-labelledby={headingId} className="card flex min-w-0 flex-col gap-6">
       <h2 id={headingId} className="text-xl font-semibold">
         {YOUR_DATA_HEADING}
       </h2>

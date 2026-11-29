@@ -4,6 +4,7 @@ import { MAIN_CONTENT_ID, useFocusHeadingOnMount, useHashRoute, useRouteFocus } 
 import { AppHeader } from './app-header';
 import { CompactNav } from './compact-nav';
 import { GlobalBanners } from './global-banners';
+import { PageContainer } from './page-container';
 import { PrimaryNav } from './primary-nav';
 import { SkipLink } from './skip-link';
 
@@ -48,9 +49,10 @@ export function AppShell({
         <main
           id={MAIN_CONTENT_ID}
           tabIndex={-1}
-          className="min-w-0 flex-1 px-4 py-6 pb-[calc(var(--compact-nav-height)+1.5rem)] md:pb-6"
+          className="min-w-0 flex-1 pt-8 md:pt-10 pb-[calc(var(--compact-nav-height)+1.5rem)] md:pb-6"
         >
-          {children}
+          {/* The container adds 8 px (16 px at md) so the page ends 32 px (40 px at md) above the bottom. */}
+          <PageContainer className="pb-2 md:pb-4">{children}</PageContainer>
         </main>
         <CompactNav match={match} />
       </div>
