@@ -17,7 +17,7 @@ export interface SimulatorTableProps {
   onIncludedChange: (id: ApplianceId, isIncluded: boolean) => void;
 }
 
-const HEADER_CLASS = 'px-3 py-3 text-left font-semibold';
+const HEADER_CLASS = 'px-2 py-3 text-left md:px-3 font-semibold';
 
 /** One memoized row per stored Appliance (15.2), horizontally scrollable on narrow screens (34.5). */
 export function SimulatorTable({
@@ -30,7 +30,7 @@ export function SimulatorTable({
 }: SimulatorTableProps) {
   return (
     <ScrollRegion className="panel" label="Simulator appliances">
-      <table className="w-full min-w-[60rem] border-collapse wrap-break-word">
+      <table className="w-full border-collapse wrap-break-word">
         <caption className="sr-only">
           Appliances with the usage values you can change for the simulation
         </caption>

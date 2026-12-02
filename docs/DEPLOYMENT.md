@@ -6,7 +6,7 @@ PlugWise is a frontend-only single-page application. `npm run build` produces a 
 
 - No backend, database, serverless function, or environment variable is needed.
 - Routing uses the URL hash (`#/dashboard`, `#/appliances`, `#/simulator`, `#/scenarios`, `#/settings`), so **no rewrite or redirect rules are needed** (decision D-8).
-- All user data stays in the visitor's browser (LocalStorage). PlugWise never sends it to the host.
+- All user data stays in the visitor's browser (LocalStorage). The PlugWise application code never sends it to the host. Scripts that the host injects are outside the application's control (open item B1, see below).
 
 For local development see [DEVELOPMENT.md](./DEVELOPMENT.md). For the code structure see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
@@ -89,7 +89,7 @@ Cloudflare Pages, Netlify, Vercel, and GitHub Pages are examples of static hosts
 
 - Deploy PlugWise at the **root of a domain or subdomain**.
 - Serving it from a sub-path (for example `https://example.com/plugwise/`) would break the asset URLs. This repository does not support or test that setup. It would need a `base` change in `vite.config.ts` and a rebuild, which is outside this guide.
-- `index.html` declares no icon and the build has no `public/` directory. A browser may still request `/favicon.ico` on its own, and the host may answer 404. This does not affect the app.
+- `index.html` links `/favicon.svg`, and the repository provides it as `public/favicon.svg`, which Vite copies into `dist/`. A browser may still request `/favicon.ico` on its own, and the host may answer 404 or return the app's `index.html`. This does not affect the app. The favicon on the production site has not been verified yet, because this change is not deployed.
 
 ### Caching (recommendation)
 
@@ -104,7 +104,7 @@ Host-provided analytics and script injection **must remain disabled** for every 
 - edge or worker script injection
 - tag managers
 
-PlugWise contains no analytics, telemetry, or tracking code. While running, it sends only same-origin `GET` requests for its own static files, and it sets no cookies. The test [tests/e2e/privacy.spec.ts](../tests/e2e/privacy.spec.ts) checks this against the production build, and `npm run check:build` checks the shape of `dist/`. PlugWise sends no application data and no analytics. Any static host or CDN can still see normal HTTP request metadata for the files it serves (IP address, user agent, requested URLs, timestamps) in its own logs. Application data in LocalStorage is never sent. A host that injects its own script would send data to a third party and break this guarantee, even though the repository's code is unchanged.
+PlugWise's application code contains no analytics, telemetry, or tracking code. Open item B1: a Cloudflare Web Analytics beacon was observed in production responses for the hosted demo, and its configuration is unresolved (see [SUBMISSION.md](SUBMISSION.md)). The statements below describe the repository build, not the hosted site. While running, it sends only same-origin `GET` requests for its own static files, and it sets no cookies. The test [tests/e2e/privacy.spec.ts](../tests/e2e/privacy.spec.ts) checks this against the production build, and `npm run check:build` checks the shape of `dist/`. PlugWise sends no application data and no analytics. Any static host or CDN can still see normal HTTP request metadata for the files it serves (IP address, user agent, requested URLs, timestamps) in its own logs. Application data in LocalStorage is never sent. A host that injects its own script would send data to a third party and break this guarantee, even though the repository's code is unchanged.
 
 ### How to verify after deploying
 
@@ -120,7 +120,7 @@ If anything else appears, disable the host feature that adds it.
 - Data is per browser and per origin. It is not shared between devices or between different domains.
 - Clearing site data in the browser deletes the user's PlugWise data. Users can back it up with the app's JSON export.
 - Opening PlugWise in several tabs of the same browser is handled by the app's cross-tab change detection (requirement 40), which protects against silently overwriting another tab's data.
-- PlugWise never sends user data to the host or anywhere else. It has no accounts and no backend. The host and any CDN in front of it can still see ordinary HTTP request metadata for the static files they serve (IP address, user agent, requested URLs, timestamps) and may keep it in their logs.
+- The PlugWise application code never sends user data to the host or anywhere else (host-injected scripts are the separate open item B1). It has no accounts and no backend. The host and any CDN in front of it can still see ordinary HTTP request metadata for the static files they serve (IP address, user agent, requested URLs, timestamps) and may keep it in their logs.
 
 ## Security headers (optional)
 
@@ -132,7 +132,7 @@ Response headers such as a `Content-Security-Policy` can be added by the host. *
 - [ ] Opening `/#/appliances`, `/#/simulator`, `/#/scenarios`, and `/#/settings` directly works, and so does a browser reload on each.
 - [ ] No rewrite or redirect rules are configured.
 - [ ] Host analytics and script injection are disabled, and the checks in [How to verify after deploying](#how-to-verify-after-deploying) pass.
-- [ ] No cookies are set and no third-party requests are made.
+- [ ] Verify: no cookies are set and the page makes no requests to origins other than the hosting origin. Current status: not passing. The production site returns a Cloudflare Web Analytics beacon (open item B1), so this check fails until B1 is resolved and re-verified.
 - [ ] Data survives a page reload (add an appliance, reload, and confirm it is still there).
 
 ## Limitations

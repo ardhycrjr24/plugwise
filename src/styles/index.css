@@ -1,35 +1,122 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --color-surface-0: #0b1017; /* page background */
-  --color-surface-1: #121a24; /* cards */
-  --color-surface-2: #1b2532; /* inputs, raised rows */
-  --color-line: #3a4656; /* decorative dividers only (not used for meaning) */
-  --color-line-strong: #7a8899; /* input and control borders */
+  --color-surface-1: #151a2c; /* cards */
+  --color-surface-2: #1f2540; /* inputs, raised rows */
+  --color-line: #3a3f5e; /* decorative dividers only (not used for meaning) */
+  --color-line-strong: #8581ab; /* input and control borders */
   --color-ink: #f1f5f9; /* body text */
   --color-ink-muted: #a7b3c2; /* secondary text */
-  --color-primary: #f5b301; /* electric amber */
+  --color-primary: #f5b301; /* lantern amber */
   --color-on-primary: #111827; /* text on amber */
-  --color-accent: #4ea8ff; /* electric blue */
+  --color-accent: #a78bfa; /* spectral violet */
   --color-danger: #ff7b72;
   --color-success: #4ade80;
   --color-focus: #ffd166;
 }
 
+/* Solid surface (text never sits on a transparent layer) with a violet top highlight, a soft glow and "specimen" corner ticks. */
 @utility card {
+  position: relative;
   border-radius: 0.75rem;
   border: 1px solid var(--color-line);
   background-color: var(--color-surface-1);
   padding: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-accent) 22%, transparent),
+    0 4px 24px color-mix(in srgb, var(--color-accent) 6%, transparent);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    pointer-events: none;
+    border-color: color-mix(in srgb, var(--color-accent) 55%, transparent);
+    border-style: solid;
+    border-width: 0;
+  }
+  &::before {
+    top: 0.375rem;
+    left: 0.375rem;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  &::after {
+    right: 0.375rem;
+    bottom: 0.375rem;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
 }
-
 /* Bordered surface without padding: wraps a ScrollRegion that holds a table (its overflow clips to the radius). */
 @utility panel {
   border-radius: 0.75rem;
   border: 1px solid var(--color-line);
   background-color: var(--color-surface-1);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--color-accent) 22%, transparent),
+    0 4px 24px color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+/* Lab-display numerals for readout values. */
+@utility readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+/* Ecto-green glow on the estimated-savings value; the text and label stay. */
+@utility savings-glow {
+  text-shadow: 0 0 12px color-mix(in srgb, var(--color-success) 55%, transparent);
+}
+/* Decorative badge behind the header glyph. */
+@utility brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-accent);
+  background-color: var(--color-surface-1);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+/* Soft amber glow on the current page and a violet tint on hover (the 3 px bar and weight stay the cue). */
+@utility nav-current {
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-primary) 14%, transparent),
+    transparent 70%
+  );
+}
+@utility nav-hover {
+  &:hover {
+    background-color: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface-1));
+  }
+}
+/*
+ * Right-edge cue that a region scrolls. A zero-width sticky flex item pinned to the scrollport's
+ * right edge casts a violet glow leftwards; at the end of the scroll it rests after the content, so
+ * it never covers the last column. It is decorative, takes no pointer events and adds no DOM node.
+ */
+@utility scroll-cue {
+  display: flex;
+  & > * {
+    flex: 0 0 auto;
+    min-width: 100%;
+  }
+  &::after {
+    content: '';
+    flex: none;
+    position: sticky;
+    right: 0;
+    align-self: stretch;
+    width: 0;
+    pointer-events: none;
+    box-shadow: -0.5rem 0 0.75rem 0.25rem color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
 }
 :root {
   /* Height of the fixed compact bottom nav; set below 768 px, the Tailwind `md` breakpoint, for CompactNav (33.4). */
@@ -48,6 +135,24 @@ html {
 
 body {
   background-color: var(--color-surface-0);
+  /* Moonlight glow and a faint 48 px lab grid, both static and at or below 4 percent. */
+  background-image:
+    radial-gradient(
+      ellipse 70rem 28rem at 50% -6rem,
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
+      transparent
+    ),
+    linear-gradient(color-mix(in srgb, var(--color-accent) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-accent) 4%, transparent) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+  background-repeat: no-repeat, repeat, repeat;
   color: var(--color-ink);
   /* Long unbroken names must wrap instead of widening the page (34.1). */
   overflow-wrap: anywhere;

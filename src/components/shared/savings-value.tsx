@@ -28,7 +28,7 @@ export function SavingsValue({ saved, kind }: SavingsValueProps) {
   const shown = typeof saved === 'number' ? Math.abs(saved) : saved;
   const formatted = kind === 'energy' ? formatEnergy(shown) : formatCost(shown);
   return (
-    <div>
+    <div className={label === 'estimatedSavings' ? 'savings-glow' : undefined}>
       <DisplayValue value={formatted} />
       {label !== 'unknown' && <span className="ml-2 text-sm">{LABEL_TEXT[label]}</span>}
       {label === 'estimatedSavings' && <p className="text-ink-muted text-sm">{SAVINGS_NOTE}</p>}

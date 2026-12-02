@@ -215,6 +215,15 @@ describe('text contrast, normal text >= 4.5:1 (1.4.3, requirement 33.2)', () => 
     expect(ratio('surface-0', 'danger')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN);
   });
 
+  it('danger on surface-1 and on the surface-2 hover fill: outlined destructive Button (text and border)', () => {
+    expectUsage(
+      'src/components/shared/button.tsx',
+      'border border-danger bg-surface-1 text-danger hover:bg-surface-2'
+    );
+    expect(ratio('danger', 'surface-1')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN);
+    expect(ratio('danger', 'surface-2')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN);
+    expect(ratio('danger', 'surface-1')).toBeGreaterThanOrEqual(NON_TEXT_MIN);
+  });
   it('hover brightness(1.1) on filled buttons keeps text >= 4.5:1 (filter lightens text and fill)', () => {
     expectUsage(
       'src/components/shared/button.tsx',

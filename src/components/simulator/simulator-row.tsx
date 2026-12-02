@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useState, type FocusEvent } from 'react';
 import { Checkbox } from '@/components/shared/checkbox';
 import { DecimalInput } from '@/components/shared/decimal-input';
 import { DisplayValue } from '@/components/shared/display-value';
@@ -42,7 +42,21 @@ function initialDrafts(
   };
 }
 
-const CELL_CLASS = 'px-3 py-2 align-top';
+const CELL_CLASS = 'px-2 py-2 align-top md:px-3';
+// Without a floor the table's content-minimum layout leaves about 20 px of text width, which
+// clips valid values such as "7,5" or "23,75" (16 px text plus the shared 12 px field padding).
+// `scroll-m-2` keeps the 4 px focus ring inside the scroll region when focus scrolls the input in.
+const DECIMAL_INPUT_CLASS = 'min-w-20 scroll-m-2';
+const INTEGER_INPUT_CLASS = 'min-w-16 scroll-m-2';
+
+// Chromium leaves a control that is only partly inside the horizontal scroll region where it is,
+// so its focus ring is cut off (seen on the checkbox at 320 px; WebKit also leaves inputs partly hidden). `nearest` scrolls only when needed.
+function revealFocusedControl(event: FocusEvent<HTMLInputElement>): void {
+  const control = event.currentTarget;
+  if (typeof control.scrollIntoView === 'function') {
+    control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+}
 
 interface FieldCellProps {
   applianceName: string;
@@ -65,6 +79,8 @@ function FieldCell({ applianceName, label, field, kind, value, error, onChange }
           kind === 'decimal' ? (
             <DecimalInput
               {...controlProps}
+              className={DECIMAL_INPUT_CLASS}
+              onFocus={revealFocusedControl}
               aria-label={`${label}: ${applianceName}`}
               value={value}
               onValueChange={handleChange}
@@ -72,6 +88,8 @@ function FieldCell({ applianceName, label, field, kind, value, error, onChange }
           ) : (
             <IntegerInput
               {...controlProps}
+              className={INTEGER_INPUT_CLASS}
+              onFocus={revealFocusedControl}
               aria-label={`${label}: ${applianceName}`}
               value={value}
               onValueChange={handleChange}
@@ -104,7 +122,10 @@ export const SimulatorRow = memo(function SimulatorRow({
   };
   return (
     <tr className="border-t border-line">
-      <th scope="row" className="max-w-56 px-3 py-2 text-left align-top font-medium break-words">
+      <th
+        scope="row"
+        className="max-w-56 px-2 py-2 text-left md:px-3 align-top font-medium break-words"
+      >
         {name}
       </th>
       <td className={`${CELL_CLASS} text-right`}>
@@ -142,6 +163,7 @@ export const SimulatorRow = memo(function SimulatorRow({
           label={INCLUDE_IN_SIMULATION_LABEL}
           aria-label={`${INCLUDE_IN_SIMULATION_LABEL}: ${name}`}
           checked={override?.isExcluded !== true}
+          onFocus={revealFocusedControl}
           onCheckedChange={(isIncluded) => {
             onIncludedChange(id, isIncluded);
           }}

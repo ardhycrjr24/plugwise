@@ -56,7 +56,7 @@ export function ChartFigure({
         <h3 id={captionId} className="text-base font-semibold">
           {title}
         </h3>
-        <EmptyState title={NO_APPLIANCES_CHART_MESSAGE} />
+        <EmptyState hasGhost={false} title={NO_APPLIANCES_CHART_MESSAGE} />
       </section>
     );
   }

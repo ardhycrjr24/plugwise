@@ -1582,15 +1582,15 @@ Dark-first only (**DP-32**). Tokens live in `src/styles/index.css` through Tailw
 
 @theme {
   --color-surface-0: #0b1017; /* page background */
-  --color-surface-1: #121a24; /* cards */
-  --color-surface-2: #1b2532; /* inputs, raised rows */
-  --color-line: #3a4656; /* decorative dividers only (not used for meaning) */
-  --color-line-strong: #7a8899; /* input and control borders */
+  --color-surface-1: #151a2c; /* cards */
+  --color-surface-2: #1f2540; /* inputs, raised rows */
+  --color-line: #3a3f5e; /* decorative dividers only (not used for meaning) */
+  --color-line-strong: #8581ab; /* input and control borders */
   --color-ink: #f1f5f9; /* body text */
   --color-ink-muted: #a7b3c2; /* secondary text */
-  --color-primary: #f5b301; /* electric amber */
+  --color-primary: #f5b301; /* lantern amber */
   --color-on-primary: #111827; /* text on amber */
-  --color-accent: #4ea8ff; /* electric blue */
+  --color-accent: #a78bfa; /* spectral violet */
   --color-danger: #ff7b72;
   --color-success: #4ade80;
   --color-focus: #ffd166;
@@ -1608,18 +1608,18 @@ Contrast ratios (computed with the WCAG relative-luminance formula):
 
 | Foreground                      | on surface-0 | on surface-1 | on surface-2 | Use                              | Requirement           |
 | ------------------------------- | ------------ | ------------ | ------------ | -------------------------------- | --------------------- |
-| ink `#f1f5f9`                   | 17.42        | 15.99        | 14.12        | text                             | ≥ 4.5                 |
-| ink-muted `#a7b3c2`             | 8.97         | 8.23         | 7.27         | secondary text                   | ≥ 4.5                 |
-| primary `#f5b301`               | 10.29        | 9.45         | 8.35         | links, chart bars, icons         | ≥ 4.5 / ≥ 3           |
-| accent `#4ea8ff`                | 7.60         | 6.98         | 6.17         | chart bars, info                 | ≥ 4.5 / ≥ 3           |
-| danger `#ff7b72`                | 7.57         | 6.95         | 6.14         | error text                       | ≥ 4.5                 |
-| success `#4ade80`               | 10.95        | 10.05        | 8.88         | decrease indicator               | ≥ 4.5                 |
-| line-strong `#7a8899`           | 5.28         | 4.85         | 4.28         | input borders                    | ≥ 3 (33.2)            |
-| focus `#ffd166`                 | 13.23        | 12.15        | 10.73        | 2 px focus ring with 2 px offset | ≥ 3 (33.4)            |
+| ink `#f1f5f9`                   | 17.42        | 15.76        | 13.72        | text                             | ≥ 4.5                 |
+| ink-muted `#a7b3c2`             | 8.97         | 8.12         | 7.07         | secondary text                   | ≥ 4.5                 |
+| primary `#f5b301`               | 10.29        | 9.32         | 8.11         | links, chart bars, icons         | ≥ 4.5 / ≥ 3           |
+| accent `#a78bfa`                | 7.01         | 6.35         | 5.52         | chart bars, info                 | ≥ 4.5 / ≥ 3           |
+| danger `#ff7b72`                | 7.57         | 6.85         | 5.96         | error text                       | ≥ 4.5                 |
+| success `#4ade80`               | 10.95        | 9.91         | 8.63         | decrease indicator               | ≥ 4.5                 |
+| line-strong `#8581ab`           | 5.20         | 4.71         | 4.10         | input borders                    | ≥ 3 (33.2)            |
+| focus `#ffd166`                 | 13.23        | 11.98        | 10.43        | 2 px focus ring with 2 px offset | ≥ 3 (33.4)            |
 | on-primary `#111827` on primary | 9.57         | —            | —            | primary button text              | ≥ 4.5                 |
-| line `#3a4656`                  | 1.99         | 1.83         | 1.61         | decorative only                  | not a meaning carrier |
+| line `#3a3f5e`                  | 1.86         | 1.69         | 1.47         | decorative only                  | not a meaning carrier |
 
-The focus ring uses `outline: 2px solid var(--color-focus); outline-offset: 2px`, so the adjacent color is always a surface color, including on amber buttons. Amber and blue have only 1.35:1 between each other, so they are never used as the only distinction between adjacent chart series; each chart has one series and text labels (33.11). A unit test recomputes this table from the token values so palette edits cannot silently break contrast.
+The focus ring uses `outline: 2px solid var(--color-focus); outline-offset: 2px`, so the adjacent color is always a surface color, including on amber buttons. Amber and violet have only 1.47:1 between each other, so they are never used as the only distinction between adjacent chart series; each chart has one series and text labels (33.11). A unit test recomputes this table from the token values so palette edits cannot silently break contrast.
 
 FR-2: the undefined `.card` class is replaced by the `@utility card` above; the placeholder `App.tsx` is replaced entirely.
 

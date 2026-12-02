@@ -1,6 +1,6 @@
 # PlugWise release readiness checkpoint — 2026-11-29
 
-Risk-based release checkpoint for the Kiroween 2026 submission. It summarizes the evidence that already exists. No test was re-run for this report, and no result was changed. Sources:
+Risk-based release checkpoint for the Kiroween 2026 submission. It summarizes the evidence that already exists. The checkpoint was written on 2026-11-29. Test statistics and status lines were updated afterwards from the Task 6 regression run (baseline commit `cbc2bc4`); other evidence is as of 2026-11-29. Sources:
 
 - Accessibility: [accessibility-audit/2026-11-28.md](accessibility-audit/2026-11-28.md) (manual, owner) and [accessibility-audit/2026-11-28-agent-precheck.md](accessibility-audit/2026-11-28-agent-precheck.md) (automated).
 - Browsers: [browser-matrix.md](browser-matrix.md).
@@ -9,45 +9,48 @@ Risk-based release checkpoint for the Kiroween 2026 submission. It summarizes th
 
 ## Summary
 
-- **Product:** the MVP described in the PRD is implemented and passed Gate E (Task 37). It runs as plain static files, keeps data only in the browser's LocalStorage, and sends no data anywhere.
-- **Release blockers:** none found. Every core function has automated end-to-end evidence and owner checks in Google Chrome, Safari on macOS and Safari on iPhone.
+- **Product:** the MVP described in the PRD is implemented and passed Gate E (Task 37). It runs as plain static files and keeps data in the browser's LocalStorage. The application code sends no data anywhere and contains no analytics code. Host-injected scripts are a separate open item (B1 below).
+- **Release blockers:** **B1 is OPEN** (privacy): the production site currently returns a Cloudflare Web Analytics beacon, and its configuration is unresolved. No other blocker was found. Every core function has automated end-to-end evidence and owner checks in Google Chrome, Safari on macOS and Safari on iPhone.
+- **Regression checks:** **PASS** (Task 6, Chromium only; WebKit and Firefox were not run).
 - **Gate F (Task 43):** **NOT PASS** under its written criteria. The manual audit record (Task 38.2) and the browser matrix (Task 40.1) are incomplete.
-- **Decision:** proceed to README and deployment. Public submission with Gate F open needs the owner's explicit risk acceptance, recorded below.
+- **Deployment:** requires the owner's explicit approval. Nothing here approves a deployment, and B1 should be resolved or knowingly accepted first. Public submission with Gate F open also needs the owner's explicit risk acceptance, recorded below.
 
 ## Core functions and evidence
 
 "Automated" means the Playwright Chromium suite against the production build, plus the Vitest unit and integration suites. "Owner" means the manual runs of 2026-11-28.
 
-| Core function                      | Automated evidence                                                                                                                                  | Manual evidence (owner, 2026-11-28)                                | Risk |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ---- |
-| Dashboard and navigation           | `prd-workflow.spec.ts`, `routing.spec.ts` (every hash route, direct load and reload), `responsive.spec.ts`                                          | All 6 pages by keyboard in Chrome and Safari; 390 × 844; 200% zoom | Low  |
-| Appliance CRUD and validation      | `appliance-crud.test.tsx`, `appliances-page.test.tsx`, PRD workflow e2e                                                                             | PRD workflow in Chrome, Safari, iPhone; Edit dialog by keyboard    | Low  |
-| Electricity cost calculation       | Domain coverage 100% (773/773 statements, 185/185 functions, 508/508 branches); Properties 1–48 with ≥ 100 runs; PRD reference values               | Reference values in the PRD workflow                               | Low  |
-| Simulation and scenario comparison | `simulator.test.tsx`, `scenarios-comparison.test.tsx`, PRD workflow e2e                                                                             | PRD workflow steps 5–7                                             | Low  |
-| LocalStorage persistence           | `persistence-reload.test.tsx`, `cross-tab.test.tsx`, `cross-tab.spec.ts`, Property 47                                                               | Reload step of the PRD workflow                                    | Low  |
-| Import, export and recovery        | `export-import.test.tsx`, `import-rejections.test.tsx`, `export-import.spec.ts`, `recovery-screen.test.tsx`, Recovery_Screen e2e (incl. empty hash) | Not run manually                                                   | Low  |
-| Privacy and static hosting         | `privacy.spec.ts`; `check:static` (no rewrites, same-origin GET only, no `.env`); `check:dist`                                                      | —                                                                  | Low  |
+| Core function                      | Automated evidence                                                                                                                                                                                                                                                                       | Manual evidence (owner, 2026-11-28)                                | Risk    |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------- |
+| Dashboard and navigation           | `prd-workflow.spec.ts`, `routing.spec.ts` (every hash route, direct load and reload), `responsive.spec.ts`                                                                                                                                                                               | All 6 pages by keyboard in Chrome and Safari; 390 × 844; 200% zoom | Low     |
+| Appliance CRUD and validation      | `appliance-crud.test.tsx`, `appliances-page.test.tsx`, PRD workflow e2e                                                                                                                                                                                                                  | PRD workflow in Chrome, Safari, iPhone; Edit dialog by keyboard    | Low     |
+| Electricity cost calculation       | Domain coverage 100% (historical counts 773/773 statements, 185/185 functions, 508/508 branches from the earlier audit on cbc2bc4, Task 2; not re-measured in Task 6, which confirmed only that the 100% domain threshold passed); Properties 1–48 with ≥ 100 runs; PRD reference values | Reference values in the PRD workflow                               | Low     |
+| Simulation and scenario comparison | `simulator.test.tsx`, `scenarios-comparison.test.tsx`, PRD workflow e2e                                                                                                                                                                                                                  | PRD workflow steps 5–7                                             | Low     |
+| LocalStorage persistence           | `persistence-reload.test.tsx`, `cross-tab.test.tsx`, `cross-tab.spec.ts`, Property 47                                                                                                                                                                                                    | Reload step of the PRD workflow                                    | Low     |
+| Import, export and recovery        | `export-import.test.tsx`, `import-rejections.test.tsx`, `export-import.spec.ts`, `recovery-screen.test.tsx`, Recovery_Screen e2e (incl. empty hash)                                                                                                                                      | Not run manually                                                   | Low     |
+| Privacy and static hosting         | `privacy.spec.ts`; `check:static` (no rewrites, same-origin GET only, no `.env`); `check:dist`. These cover the application build, not host-injected scripts (B1)                                                                                                                        | —                                                                  | B1 open |
 
 ### Latest automated results
 
-| Command                                               | Last result                                                  | When                                                      |
-| ----------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------- |
-| `npm run typecheck`, `lint`, `format:check`           | Exit 0                                                       | After the last source change (label text)                 |
-| `npm run test:run`                                    | Exit 0; 95 files, 3,774 tests; domain coverage 100%          | After the last source change                              |
-| `npm run build`                                       | Exit 0; `dist/` built 2026-11-28 07:14, no source file newer | After the last source change                              |
-| `npm run test:e2e` (Chromium)                         | 94 / 94 passed                                               | After the last source change                              |
-| Chromium + WebKit, responsive and accessibility specs | 114 passed                                                   | After the A-2 fix                                         |
-| Chromium + WebKit, cross-tab spec                     | 18 passed                                                    | After the empty-hash Recovery fix                         |
-| `npm run test:inventory`                              | Exit 0; 70 files, 48 property tags                           | After the last source change                              |
-| `npm run check:build`                                 | Exit 0; initial JS 211,201 B gzip (budget 350,000 B)         | Final validation, before the A-2 fix and the label change |
-| `npm run check:static` (with `npm ci`)                | Exit 0, all 9 steps                                          | Final validation, before the A-2 fix and the label change |
-| `check:static` without `npm ci`                       | Exit 0; 182 class tokens match the built CSS                 | After the A-2 fix                                         |
+| Command                                                        | Last result                                                                                                                                            | When                                      |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| `npm run typecheck`, `lint`, `format:check`                    | Exit 0                                                                                                                                                 | After the last source change (label text) |
+| `npm run test:run`                                             | Exit 0; 97 files, 3,789 tests passed; domain coverage 100%; overall coverage 98.08 / 94.79 / 99.27 / 98.47 (statements / branches / functions / lines) | Task 6 regression run, baseline `cbc2bc4` |
+| `npm run build`                                                | Exit 0 (Task 6)                                                                                                                                        | Task 6 regression run                     |
+| `npm run test:e2e` (Chromium)                                  | 120 / 120 passed                                                                                                                                       | Task 6 regression run                     |
+| WebKit and Firefox                                             | NOT run in Task 6                                                                                                                                      | Not part of the latest regression run     |
+| Earlier: Chromium + WebKit, responsive and accessibility specs | 114 passed (historical)                                                                                                                                | After the A-2 fix                         |
+| Earlier: Chromium + WebKit, cross-tab spec                     | 18 passed (historical)                                                                                                                                 | After the empty-hash Recovery fix         |
+| `npm run test:inventory`                                       | Exit 0; 70 files, 48 property tags                                                                                                                     | Task 6 regression run                     |
+| `npm run check:build`                                          | Exit 0; initial JS 212,252 B gzip (budget 350,000 B)                                                                                                   | Task 6 regression run                     |
+| `npm run check:static` (with `npm ci`)                         | Exit 0, all 9 steps                                                                                                                                    | Task 6 regression run                     |
 
-The A-2 fix and the label change touched one component each and added a few CSS classes. Re-running `check:build` and the full `check:static` before deployment is cheap and is listed below.
+`check:static` checks the shape of the built files. It does not detect scripts that the hosting layer injects into responses, so it does not resolve B1.
 
 ## Release blockers
 
-None. Criteria used: a defect that breaks a core function, loses or corrupts data, sends data off the device, or prevents a keyboard or screen-reader user from completing the PRD workflow. No open issue meets them:
+**B1 (OPEN, privacy).** A Cloudflare Web Analytics beacon was observed injected into the production HTML. It is not part of this repository, and its configuration is unresolved. We have not established that it accesses LocalStorage contents, and we do not claim that the hosted site is free of analytics or third-party telemetry. B1 stays open until it is fixed at the hosting layer and re-verified, or the owner knowingly accepts it. Gate F is NOT PASS.
+
+Criteria used for the other issues: a defect that breaks a core function, loses or corrupts data, sends data off the device, or prevents a keyboard or screen-reader user from completing the PRD workflow. Apart from B1, no open issue meets them:
 
 - A-1 (navigation labels), A-2 (select height in WebKit) and A-3 (focus after "Load Demo Data") are fixed and covered by regression tests.
 - The empty-hash Recovery defect is fixed and covered by integration and e2e tests.
@@ -84,19 +87,19 @@ These tests are part of Tasks 38.2 and 40.1 but are not run now. The table expla
 
 ## Gate F (Task 43)
 
-| Criterion                                   | Status  | Detail                                                                                            |
-| ------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
-| Manual WCAG 2.2 AA audit record (Task 38.2) | BLOCKED | Record exists; per-item VoiceOver and dialog results missing (A-5); release gate not signed       |
-| Browser matrix complete (Task 40.1)         | BLOCKED | Edge, Firefox, Chrome for Android and previous majors not run                                     |
-| LICENSE and `license` field (Task 39.1)     | PASS    |                                                                                                   |
-| Documentation versions (Task 41.1)          | PASS    |                                                                                                   |
-| Submission materials (Task 42.1)            | PASS    | Owner-supplied items still open (repository visibility, app URL, video, description, rules check) |
+| Criterion                                   | Status  | Detail                                                                                          |
+| ------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| Manual WCAG 2.2 AA audit record (Task 38.2) | BLOCKED | Record exists; per-item VoiceOver and dialog results missing (A-5); release gate not signed     |
+| Browser matrix complete (Task 40.1)         | BLOCKED | Edge, Firefox, Chrome for Android and previous majors not run                                   |
+| LICENSE and `license` field (Task 39.1)     | PASS    |                                                                                                 |
+| Documentation versions (Task 41.1)          | PASS    |                                                                                                 |
+| Submission materials (Task 42.1)            | PASS    | Owner-supplied items still open (video, description, pre-existing work disclosure, rules check) |
 
 Task checkboxes are unchanged: 38.2 in progress, 40.1 and 43 open.
 
 ## Decision
 
-**Proceed to README and deployment: yes.** No release blocker exists, and every core function has automated and manual evidence.
+**Regression checks: PASS (Task 6). B1: OPEN. Gate F: NOT PASS. Deployment: requires explicit owner approval.** The README is prepared. Every core function has automated and manual evidence, but the open privacy item B1 means this document does not approve a deployment.
 
 **Public submission:** Gate F is not passed. Submitting before the deferred tests are done is a deviation from requirements 33.13, 33.14 and 35.1, and needs the owner's explicit acceptance of the deferred tests and known limitations above.
 
@@ -124,6 +127,9 @@ Consequences: Gate F (Task 43) stays NOT PASS and its checkbox stays unchecked. 
 
 ## Before deployment
 
-1. Re-run `npm run check:build` and `npm run check:static`, which last ran before the A-2 fix and the label change.
-2. Commit the working tree. All implementation work is uncommitted on top of `9cb57c4`, so a lost working copy would lose the project.
-3. Complete the owner-supplied items in [SUBMISSION.md](SUBMISSION.md).
+Current baseline: `main` and `origin/main` at `cbc2bc4`. The Haunted Energy Lab theme, mobile fixes, regenerated screenshots, `public/favicon.svg` and these document updates are uncommitted.
+
+1. Resolve B1 at the hosting layer and re-verify the production HTML, or record the owner's explicit acceptance of it.
+2. The owner decides whether to commit and push the working tree, including the untracked `public/favicon.svg`.
+3. The owner approves and performs any deployment, then runs a post-deploy smoke check (see [DEPLOYMENT.md](DEPLOYMENT.md)), including the favicon.
+4. Complete the owner-supplied items in [SUBMISSION.md](SUBMISSION.md).

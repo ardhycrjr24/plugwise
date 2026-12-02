@@ -25,9 +25,9 @@ export function PrimaryNav({ match }: PrimaryNavProps) {
                 // A link to the page already shown does nothing (A-53).
                 onClick={isCurrent ? (event) => event.preventDefault() : undefined}
                 className={cn(
-                  'inline-flex min-h-10 items-center border-b-[3px] px-3 hover:bg-surface-2',
+                  'inline-flex min-h-10 items-center border-b-[3px] px-3 nav-hover',
                   isCurrent
-                    ? 'border-primary font-semibold text-ink'
+                    ? 'border-primary font-semibold text-ink nav-current'
                     : 'border-transparent text-ink-muted'
                 )}
               >

@@ -1,3 +1,4 @@
+import { Ghost } from 'lucide-react';
 import { pageTitle } from '@/app/router';
 import { PAGE_STACK_CLASSES } from '@/components/layout/page-container';
 import { PageHeader } from '@/components/layout/page-header';
@@ -12,6 +13,7 @@ export function NotFoundPage() {
     <div className={PAGE_STACK_CLASSES}>
       <PageHeader title={NOT_FOUND_HEADING} />
       <div className="flex flex-col items-start gap-4">
+        <Ghost aria-hidden="true" size={40} className="text-accent" />
         <p>{NOT_FOUND_MESSAGE}</p>
         <a href="#/dashboard" className="text-accent underline">
           Go to Dashboard

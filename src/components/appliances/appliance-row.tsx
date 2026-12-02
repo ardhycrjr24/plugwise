@@ -45,7 +45,7 @@ export function ApplianceRow({
         <DisplayValue value={formatCost(estimate?.estimatedCost)} />
       </td>
       <td className="px-3 py-2">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 md:flex-nowrap">
           <Button
             aria-label={`Edit ${name}`}
             {...{ [EDIT_BUTTON_ATTRIBUTE]: id }}
@@ -67,7 +67,7 @@ export function ApplianceRow({
             Duplicate
           </Button>
           <Button
-            variant="destructive"
+            variant="outlineDestructive"
             aria-label={`Delete ${name}`}
             onClick={() => {
               onDelete(id);

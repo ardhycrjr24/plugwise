@@ -22,7 +22,7 @@ export function CompactNav({ match }: CompactNavProps) {
     <nav
       ref={navRef}
       aria-label="Primary (compact)"
-      className="fixed inset-x-0 bottom-0 z-40 h-(--compact-nav-height) border-t border-line bg-surface-1 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 h-(--compact-nav-height) border-t border-accent bg-surface-1 md:hidden"
     >
       <ul className="flex h-full">
         {NAV_ITEMS.map(({ route, label, href, Icon }) => {
@@ -34,9 +34,9 @@ export function CompactNav({ match }: CompactNavProps) {
                 aria-current={isCurrent ? 'page' : undefined}
                 onClick={isCurrent ? (event) => event.preventDefault() : undefined}
                 className={cn(
-                  'flex h-full flex-col items-center justify-center gap-0.5 border-b-[3px] px-0 text-xs tracking-tight',
+                  'flex h-full flex-col items-center justify-center gap-0.5 border-b-[3px] px-0 text-xs tracking-tight nav-hover',
                   isCurrent
-                    ? 'border-primary font-semibold text-ink'
+                    ? 'border-primary font-semibold text-ink nav-current'
                     : 'border-transparent text-ink-muted'
                 )}
               >

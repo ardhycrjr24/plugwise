@@ -20,7 +20,7 @@ export function Checkbox({ label, checked, onCheckedChange, className, ...rest }
         type="checkbox"
         checked={checked}
         onChange={(event) => onCheckedChange(event.target.checked)}
-        className="h-6 w-6 shrink-0 accent-primary"
+        className="h-6 w-6 shrink-0 scroll-m-2 accent-primary"
       />
       <span>{label}</span>
     </label>

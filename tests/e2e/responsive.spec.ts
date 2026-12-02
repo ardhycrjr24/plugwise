@@ -416,6 +416,80 @@ for (const width of [1440, 1280, 390]) {
     expect(rectCount, '"(read-only)" occupies one line').toBe(1);
   });
 }
+// Every Simulator column header is fully readable: its text fits its cell, and scrolling the
+// region brings the whole cell into view (the region still scrolls horizontally at small widths).
+for (const width of [320, 390]) {
+  test(`every Simulator column header is fully readable at ${width}px`, async ({ page }) => {
+    await resize(page, width, 900);
+    await gotoHash(page, HASH_OF.Simulator, 'Simulator');
+    const region = page.getByRole('region', { name: 'Simulator appliances' });
+    await expect(region).toBeVisible();
+    const report = await region.evaluate((element) => {
+      const headers = [...element.querySelectorAll<HTMLElement>('thead th')];
+      return headers.map((th) => {
+        const cell = th.getBoundingClientRect();
+        element.scrollLeft = cell.left - element.getBoundingClientRect().left + element.scrollLeft;
+        const after = th.getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+        return {
+          text: th.textContent ?? '',
+          textClipped: th.scrollWidth > th.clientWidth,
+          inView: after.left >= box.left - 1 && after.right <= box.right + 1,
+        };
+      });
+    });
+    expect(report).toHaveLength(6);
+    for (const header of report) {
+      expect(header.textClipped, `"${header.text}" text is clipped inside its cell`).toBe(false);
+      expect(header.inView, `"${header.text}" cannot be scrolled fully into view`).toBe(true);
+    }
+  });
+}
+// Valid decimal Hours per day values stay readable in the Simulator input: the text does not
+// overflow the input box.
+for (const width of [320, 390]) {
+  test(`Simulator Hours per day shows valid decimals without overflow at ${width}px`, async ({
+    page,
+  }) => {
+    await resize(page, width, 900);
+    await gotoHash(page, HASH_OF.Simulator, 'Simulator');
+    const input = page.getByRole('textbox', { name: /^Hours per day: / }).first();
+    for (const value of ['7,5', '7.5', '0,5', '12,25', '23,75', '24']) {
+      await input.fill('');
+      await input.pressSequentially(value);
+      await expect(input).toHaveValue(value);
+      const fits = await input.evaluate((element) => element.scrollWidth <= element.clientWidth);
+      expect(fits, `"${value}" overflows the Hours per day input`).toBe(true);
+    }
+  });
+}
+// The 2 px focus ring (2 px offset) of each Simulator row control stays inside the scroll region.
+const FOCUS_RING_EXTENT_PX = 4;
+for (const width of [320, 390]) {
+  test(`Simulator row focus rings are not clipped by the scroll region at ${width}px`, async ({
+    page,
+  }) => {
+    await resize(page, width, 900);
+    await gotoHash(page, HASH_OF.Simulator, 'Simulator');
+    const row = page.locator('tbody tr').first();
+    await row.getByRole('textbox').first().focus();
+    for (let step = 0; step < 4; step += 1) {
+      const gaps = await page.evaluate(() => {
+        const control = document.activeElement;
+        const region = control?.closest('[role="region"]');
+        if (!control || !region) return null;
+        const box = control.getBoundingClientRect();
+        const bounds = region.getBoundingClientRect();
+        return { left: box.left - bounds.left, right: bounds.right - box.right };
+      });
+      expect(gaps, 'focused control is inside the region').not.toBeNull();
+      expect(gaps?.left ?? 0).toBeGreaterThanOrEqual(FOCUS_RING_EXTENT_PX - 1);
+      expect(gaps?.right ?? 0).toBeGreaterThanOrEqual(FOCUS_RING_EXTENT_PX - 1);
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(100);
+    }
+  });
+}
 // 34.7: modals inside the viewport; every field, error and action reachable by scrolling inside.
 async function expectModalReachable(dialog: Locator, label: string): Promise<void> {
   const report = await dialog.evaluate((element) => {

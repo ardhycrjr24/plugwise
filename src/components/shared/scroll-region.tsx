@@ -11,7 +11,12 @@ export interface ScrollRegionProps {
 /** Keyboard-focusable horizontal scroller for wide tables and charts (33.11, 34.5). */
 export function ScrollRegion({ label, children, className }: ScrollRegionProps) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className={cn('overflow-x-auto', className)}>
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className={cn('scroll-cue overflow-x-auto', className)}
+    >
       {children}
     </div>
   );

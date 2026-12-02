@@ -1,6 +1,10 @@
-# PlugWise
+# PlugWise — Electricity Cost Simulator
 
 **Understand your energy. Control your costs.**
+
+**Live demo:** <https://plugwise.anakterubuk.tech>
+
+In the browser tab and inside the app, the title is "PlugWise - Electricity Consumption Calculator".
 
 PlugWise is a lightweight electricity consumption calculator and scenario simulator. It shows how your household appliances contribute to estimated electricity consumption and estimated cost, and lets you try alternative usage before you change anything at home.
 
@@ -14,13 +18,13 @@ PlugWise is a lightweight electricity consumption calculator and scenario simula
 
 Captured from the production build (`npm run build`) in Chromium at 1280 × 800, with the built-in sample appliances and the example tariff of Rp1.500 per kWh.
 
-| Dashboard                                        | Appliances                                          |
-| ------------------------------------------------ | --------------------------------------------------- |
-| ![Dashboard](docs/screenshots/dashboard.png)     | ![Appliances](docs/screenshots/appliances.png)      |
-| **Simulator** (AC reduced from 8 to 4 hours/day) | **Scenarios** (saved scenario compared to baseline) |
-| ![Simulator](docs/screenshots/simulator.png)     | ![Scenarios](docs/screenshots/scenarios.png)        |
-| **Settings**                                     |                                                     |
-| ![Settings](docs/screenshots/settings.png)       |                                                     |
+| Dashboard                                    | Appliances                                          |
+| -------------------------------------------- | --------------------------------------------------- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Appliances](docs/screenshots/appliances.png)      |
+| **Simulator** (sample data, no changes yet)  | **Scenarios** (saved scenario compared to baseline) |
+| ![Simulator](docs/screenshots/simulator.png) | ![Scenarios](docs/screenshots/scenarios.png)        |
+| **Settings**                                 |                                                     |
+| ![Settings](docs/screenshots/settings.png)   |                                                     |
 
 ## Features
 
@@ -175,11 +179,13 @@ plugwise/
 
 ## Privacy and data storage
 
-- **No tracking or analytics**: PlugWise includes no analytics code.
+PlugWise performs its electricity calculations locally in the browser and stores user scenarios in browser LocalStorage. However, the production site currently returns a Cloudflare Web Analytics beacon. Its configuration is still under investigation. We have not established that this beacon accesses LocalStorage contents, and we do not claim that the hosted site is free of analytics or third-party telemetry.
+
+- **Application architecture**: PlugWise is frontend-only. Calculations and storage happen in the browser, and the application code contains no analytics code.
+- **Hosting layer**: a Cloudflare Web Analytics beacon was observed in production responses. It is not part of this repository, and its configuration is unresolved (open item B1 in [SUBMISSION.md](docs/SUBMISSION.md)). Builds you host yourself do not include it unless your host adds one.
 - **Stored in your browser**: your data is kept in this browser's LocalStorage under the keys `plugwise:snapshot` and `plugwise:snapshot-backup`.
-- **No cookies**: PlugWise sets none.
+- **Cookies**: the PlugWise application sets no cookies. The hosting layer is outside the application's control.
 - **No accounts**: use it immediately without registration.
-- The app only requests its own static files from the server that hosts it. It sends your data nowhere.
 
 Browser storage has limits:
 
@@ -224,7 +230,7 @@ Not included:
 
 ## Testing and known limitations
 
-**Automated testing.** The project has 3,774 unit and integration tests (Vitest) with 100% coverage of the calculation domain, 48 property-based tests, and 94 end-to-end tests that run in Chromium against the production build. Additional runs of the responsive, accessibility and cross-tab suites passed in Playwright WebKit.
+**Automated testing (latest regression run).** 97 test files with 3,789 unit and integration tests (Vitest) passed, with 100% coverage of the calculation domain. Overall coverage: statements 98.08%, branches 94.79%, functions 99.27%, lines 98.47%. 120 end-to-end tests (Playwright) passed in Chromium against the production build. The test inventory lists 48 property tags across 70 files. Firefox and WebKit were not part of the latest regression run. Earlier WebKit runs of the responsive, accessibility and cross-tab suites passed, but they are not part of this result.
 
 **Manual testing (2026-11-28, by the project owner).** The main workflow ran with zero console errors in Google Chrome 158 and Safari 27.0 on macOS 27.0, and in Safari on an iPhone 11 with iOS 27.2. Keyboard navigation of all pages, a 390 × 844 viewport and 200% browser zoom were checked in Chrome and Safari.
 
@@ -267,7 +273,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - Built with [Kiro IDE](https://kiro.dev) for Kiroween 2026 Hackathon
-- Category: Frankenstein
+- Category: Costume Contest (Haunted Energy Lab visual theme)
 - Created from scratch during the hackathon period
 
 ## Support
